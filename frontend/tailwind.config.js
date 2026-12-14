@@ -7,11 +7,31 @@ export default {
   theme: {
     extend: {
       colors: {
+        background: '#000000',
+        surface: {
+          50: '#1a1a1a',
+          100: '#141414',
+          200: '#0f0f0f',
+          300: '#0a0a0a',
+          400: '#050505',
+          DEFAULT: '#0a0a0a',
+        },
+        border: {
+          subtle: 'rgba(255, 255, 255, 0.08)',
+          strong: 'rgba(255, 255, 255, 0.16)',
+          DEFAULT: 'rgba(255, 255, 255, 0.08)',
+        },
+        ai: {
+          blue: '#0070F3',
+          cyan: '#50E3C2',
+          purple: '#7928CA',
+          violet: '#8a3ffc',
+        },
         ibm: {
           blue: '#0f62fe',
           purple: '#8a3ffc',
           cyan: '#00f0ff',
-          dark: '#030303',
+          dark: '#000000',
           card: 'rgba(15, 23, 42, 0.4)',
           border: 'rgba(255, 255, 255, 0.08)',
         },
@@ -20,35 +40,24 @@ export default {
         danger: '#ef4444',
       },
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['Fira Code', 'Courier New', 'monospace'],
+        sans: ['Geist', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['Geist Mono', 'Fira Code', 'JetBrains Mono', 'monospace'],
+      },
+      borderRadius: {
+        'vercel-sm': '8px',
+        'vercel': '12px',
+        'vercel-md': '14px',
+        'vercel-lg': '16px',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'glass-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01))',
+        'subtle-grid': 'linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
       },
       boxShadow: {
-        'glow-blue': '0 0 20px rgba(15, 98, 254, 0.35)',
-        'glow-purple': '0 0 20px rgba(138, 63, 252, 0.35)',
-        'glow-cyan': '0 0 20px rgba(0, 240, 255, 0.35)',
-        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-      },
-      animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'float-slow': 'float 9s ease-in-out infinite',
-        'gradient-shift': 'gradientShift 8s ease infinite',
-        'border-flow': 'borderFlow 4s linear infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        gradientShift: {
-          '0%, 100%': { 'background-position': '0% 50%' },
-          '50%': { 'background-position': '100% 50%' },
-        },
+        'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08)',
+        'elevated': '0 10px 30px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.12)',
+        'ai-glow': '0 0 25px -5px rgba(0, 112, 243, 0.3)',
+        'purple-glow': '0 0 25px -5px rgba(121, 40, 202, 0.3)',
       },
     },
   },

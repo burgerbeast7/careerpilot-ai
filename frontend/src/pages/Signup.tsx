@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { Bot, Mail, Lock, User, Briefcase, Building, ChevronDown, Loader2 } from 'lucide-react';
+import { Bot, Mail, Lock, User, Briefcase, Building, ArrowRight } from 'lucide-react';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Input from '../components/ui/Input';
 
 export const Signup: React.FC = () => {
   const { signup } = useAuth();
@@ -10,16 +13,16 @@ export const Signup: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [targetRole, setTargetRole] = useState('');
+  const [targetRole, setTargetRole] = useState('Full Stack Developer');
   const [targetCompany, setTargetCompany] = useState('');
-  const [experienceLevel, setExperienceLevel] = useState('Internship');
+  const [experienceLevel, setExperienceLevel] = useState('Internship / Student');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName || !email || !password) {
-      setError('Please fill in all core credentials.');
+      setError('Please fill in all required fields.');
       return;
     }
     setError(null);
@@ -42,159 +45,117 @@ export const Signup: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-glow-grid flex items-center justify-center px-4 py-8 overflow-hidden">
-      {/* Glow overlays */}
-      <div className="absolute top-[10%] left-[20%] w-[350px] h-[350px] bg-radial-gradient-blue-glow blur-2xl pointer-events-none opacity-40" />
-      <div className="absolute bottom-[10%] right-[20%] w-[350px] h-[350px] bg-radial-gradient-cyan-glow blur-2xl pointer-events-none opacity-40" />
+    <div className="min-h-screen bg-[#000000] text-white flex items-center justify-center p-4 py-12 relative overflow-hidden">
+      {/* Radial lens glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-[#0070F3]/10 to-[#7928CA]/10 blur-3xl pointer-events-none" />
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-[500px] relative z-10"
+        transition={{ duration: 0.3 }}
+        className="w-full max-w-md relative z-10 space-y-6"
       >
-        <div className="glass-panel rounded-2xl border border-ibm-border p-8 shadow-glass">
-          
-          {/* Header */}
-          <div className="flex flex-col items-center mb-6">
-            <Link to="/" className="w-11 h-11 rounded-lg bg-gradient-to-tr from-ibm-blue to-ibm-purple p-0.5 shadow-glow-blue flex items-center justify-center mb-2">
-              <Bot className="w-5.5 h-5.5 text-white" />
-            </Link>
-            <h2 className="text-xl font-bold text-white tracking-wide">Create AI Profile</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Initialize your agentic career companion parameters</p>
-          </div>
+        {/* Brand Header */}
+        <div className="text-center space-y-2">
+          <Link to="/" className="inline-flex items-center justify-center w-10 h-10 rounded-vercel-sm bg-white text-black font-bold mb-1 shadow-sm">
+            <Bot className="w-5 h-5 text-black" />
+          </Link>
+          <h1 className="text-xl font-bold text-white tracking-tight">Create your CareerPilot Account</h1>
+          <p className="text-xs text-[#888888]">Initialize your personalized career copilot and ATS readiness radar.</p>
+        </div>
 
+        <Card className="p-6 space-y-4">
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+            <div className="p-3 rounded-vercel-sm bg-red-500/10 border border-red-500/20 text-xs text-red-400">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            
-            {/* Split layout for Auth */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col space-y-1">
-                <label className="text-[10px] font-semibold text-gray-400 tracking-wider">FULL NAME</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Kunal Sen"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-black/40 border border-ibm-border rounded-lg text-xs text-white focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                  />
-                </div>
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <Input
+              label="Full Name"
+              required
+              placeholder="e.g. Alex Morgan"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              leftIcon={<User className="w-4 h-4" />}
+            />
 
-              <div className="flex flex-col space-y-1">
-                <label className="text-[10px] font-semibold text-gray-400 tracking-wider">EMAIL ADDRESS</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="name@domain.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-black/40 border border-ibm-border rounded-lg text-xs text-white focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                  />
-                </div>
-              </div>
+            <Input
+              label="Email Address"
+              type="email"
+              required
+              placeholder="alex@domain.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              leftIcon={<Mail className="w-4 h-4" />}
+            />
+
+            <Input
+              label="Password"
+              type="password"
+              required
+              placeholder="Minimum 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              leftIcon={<Lock className="w-4 h-4" />}
+            />
+
+            <div className="grid sm:grid-cols-2 gap-3 pt-1">
+              <Input
+                label="Target Role"
+                placeholder="e.g. Backend Engineer"
+                value={targetRole}
+                onChange={(e) => setTargetRole(e.target.value)}
+                leftIcon={<Briefcase className="w-4 h-4" />}
+              />
+              <Input
+                label="Target Company"
+                placeholder="e.g. Google, IBM"
+                value={targetCompany}
+                onChange={(e) => setTargetCompany(e.target.value)}
+                leftIcon={<Building className="w-4 h-4" />}
+              />
             </div>
 
-            {/* Password */}
-            <div className="flex flex-col space-y-1">
-              <label className="text-[10px] font-semibold text-gray-400 tracking-wider">PASSWORD</label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-black/40 border border-ibm-border rounded-lg text-xs text-white focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                />
-              </div>
+            <div className="space-y-1.5 pt-1">
+              <label className="block text-xs font-medium text-[#a1a1a1]">Experience Seniority</label>
+              <select
+                value={experienceLevel}
+                onChange={(e) => setExperienceLevel(e.target.value)}
+                className="w-full h-9 px-3 text-xs bg-[#0a0a0a] text-white rounded-vercel border border-white/[0.1] focus:outline-none focus:border-white/30"
+              >
+                <option value="Internship / Student">Internship / Student</option>
+                <option value="Entry-Level (0-2 yrs)">Entry-Level (0-2 yrs)</option>
+                <option value="Mid-Level (2-4 yrs)">Mid-Level (2-4 yrs)</option>
+                <option value="Senior (5+ yrs)">Senior (5+ yrs)</option>
+              </select>
             </div>
 
-            {/* Split layout for Targets */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col space-y-1">
-                <label className="text-[10px] font-semibold text-gray-400 tracking-wider">TARGET ROLE</label>
-                <div className="relative">
-                  <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                  <input
-                    type="text"
-                    placeholder="Software Engineer"
-                    value={targetRole}
-                    onChange={(e) => setTargetRole(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-black/40 border border-ibm-border rounded-lg text-xs text-white focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col space-y-1">
-                <label className="text-[10px] font-semibold text-gray-400 tracking-wider">TARGET COMPANY</label>
-                <div className="relative">
-                  <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                  <input
-                    type="text"
-                    placeholder="IBM Research"
-                    value={targetCompany}
-                    onChange={(e) => setTargetCompany(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 bg-black/40 border border-ibm-border rounded-lg text-xs text-white focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                  />
-                </div>
-              </div>
+            <div className="pt-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                className="w-full"
+                isLoading={isSubmitting}
+                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+              >
+                Create Account
+              </Button>
             </div>
-
-            {/* Dropdown for level */}
-            <div className="flex flex-col space-y-1">
-              <label className="text-[10px] font-semibold text-gray-400 tracking-wider">EXPERIENCE PREFERENCE</label>
-              <div className="relative">
-                <select
-                  value={experienceLevel}
-                  onChange={(e) => setExperienceLevel(e.target.value)}
-                  className="w-full pl-3 pr-8 py-2 bg-black/40 border border-ibm-border rounded-lg text-xs text-white appearance-none focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                >
-                  <option value="Internship" className="bg-zinc-950 text-white">Internship (placement target)</option>
-                  <option value="Entry-level" className="bg-zinc-950 text-white">Entry-level Engineer (0-2 yrs)</option>
-                  <option value="Mid-level" className="bg-zinc-950 text-white">Associate / Mid-level Engineer (2+ yrs)</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full mt-2 py-2.5 bg-gradient-to-r from-ibm-blue to-ibm-purple text-white rounded-lg text-xs font-bold shadow-glow-purple flex items-center justify-center gap-2 hover:scale-[1.01] transition-all disabled:opacity-50 disabled:pointer-events-none"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Creating AI profile...
-                </>
-              ) : (
-                'Create Profile'
-              )}
-            </button>
           </form>
+        </Card>
 
-          {/* Footer Navigation */}
-          <div className="mt-6 pt-4 border-t border-white/[0.04] text-center text-xs text-gray-400">
-            Already have an profile?{' '}
-            <Link to="/login" className="text-ibm-cyan hover:underline font-medium">Sign In</Link>
-          </div>
-
+        <div className="text-center text-xs text-[#888888]">
+          Already registered?{' '}
+          <Link to="/login" className="text-white font-medium hover:underline">
+            Sign in &rarr;
+          </Link>
         </div>
       </motion.div>
     </div>
   );
 };
+
 export default Signup;

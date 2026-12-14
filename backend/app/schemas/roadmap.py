@@ -1,10 +1,11 @@
 from pydantic import BaseModel
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Union
 from datetime import datetime
 
 class RoadmapRequest(BaseModel):
     duration_weeks: str  # "4", "8", or "12"
-    recommendation_id: Optional[int] = None
+    recommendation_id: Optional[Union[str, int]] = None
+
 
 class TaskUpdate(BaseModel):
     week_index: int

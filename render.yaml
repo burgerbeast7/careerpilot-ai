@@ -1,0 +1,44 @@
+# ==============================================================================
+# CareerPilot AI — Render Infrastructure Blueprint (render.yaml)
+# ==============================================================================
+# Deploy to Render via Blueprint: https://render.com/docs/blueprint-spec
+
+services:
+  # FastAPI Backend Web Service
+  - type: web
+    name: careerpilot-api
+    runtime: python
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: "uvicorn main:app --host 0.0.0.0 --port $PORT --workers 2"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: PROJECT_NAME
+        value: "CareerPilot AI (Enterprise Edition)"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "11520"
+      - key: MONGODB_URI
+        sync: false # Set in Render Dashboard with your MongoDB Atlas connection string
+      - key: MONGODB_DB_NAME
+        value: careerpilot
+      - key: FRONTEND_URL
+        sync: false # Set to your Vercel frontend URL, e.g. https://careerpilot.vercel.app
+      - key: AI_PROVIDER
+        value: gemini # Options: mock, gemini, openai, watsonx, groq
+      - key: GEMINI_API_KEY
+        sync: false # Set in Render Dashboard
+      - key: OPENAI_API_KEY
+        sync: false # Set in Render Dashboard if using OpenAI
+      - key: WATSONX_API_KEY
+        sync: false # Set in Render Dashboard if using WatsonX
+      - key: WATSONX_PROJECT_ID
+        sync: false # Set in Render Dashboard if using WatsonX
+      - key: GROQ_API_KEY
+        sync: false # Set in Render Dashboard if using Groq

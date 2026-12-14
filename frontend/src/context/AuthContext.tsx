@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 
 interface User {
-  id: number;
+  id: string | number;
   email: string;
   full_name: string;
   target_role: string | null;
@@ -10,6 +10,7 @@ interface User {
   experience_level: string | null;
   created_at: string;
 }
+
 
 interface AuthContextType {
   user: User | null;

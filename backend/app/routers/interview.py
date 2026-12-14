@@ -38,9 +38,9 @@ async def start_interview(
             "user_id": current_user["id"]
         })
         if rec:
-            target_role = rec.job_title
-            target_company = rec.company
-            job_desc = rec.job_description or ""
+            target_role = rec.get("job_title") or "Software Engineer"
+            target_company = rec.get("company") or "IBM"
+            job_desc = rec.get("job_description") or ""
 
     # Custom SSE generator to update the DB on pipeline completion
     async def sse_generator():

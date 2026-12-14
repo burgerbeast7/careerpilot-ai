@@ -1,10 +1,11 @@
 from pydantic import BaseModel
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Union
 from datetime import datetime
 
 class InterviewStartRequest(BaseModel):
     session_type: str  # "Technical", "Behavioral", "Coding", "General"
-    recommendation_id: Optional[int] = None
+    recommendation_id: Optional[Union[str, int]] = None
+
 
 class InterviewAnswerRequest(BaseModel):
     question_index: int

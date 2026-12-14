@@ -1,6 +1,12 @@
+from pathlib import Path
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings
 from typing import Optional
 import os
+
+_BACKEND_ENV = Path(__file__).resolve().parents[2] / ".env"
+if _BACKEND_ENV.exists():
+    load_dotenv(dotenv_path=_BACKEND_ENV, override=False)
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "CareerPilot AI (Enterprise Edition)"
@@ -26,9 +32,29 @@ class Settings(BaseSettings):
     WATSONX_PROJECT_ID: Optional[str] = os.getenv("WATSONX_PROJECT_ID", None)
     WATSONX_URL: str = os.getenv("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
     
-    GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY", None)
+    # Frontend & CORS
+    FRONTEND_URL: Optional[str] = os.getenv("FRONTEND_URL", None)
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
+    def get_cors_origins(self) -> list[str]:
+        origins = list(self.CORS_ORIGINS)
+        if self.FRONTEND_URL:
+            origins.append(self.FRONTEND_URL.rstrip("/"))
+        env_origins = os.getenv("CORS_ORIGINS")
+        if env_origins:
+            for o in env_origins.split(","):
+                clean = o.strip().rstrip("/")
+                if clean and clean not in origins:
+                    origins.append(clean)
+        return origins
 
     class Config:
         case_sensitive = True
 
 settings = Settings()
+

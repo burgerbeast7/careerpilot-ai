@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, Bot, Sparkles, Loader2 } from 'lucide-react';
+import { getApiUrl } from '../services/api';
+
 
 interface ChatMessage {
   id: string;
@@ -59,7 +61,7 @@ export const ChatWidget: React.FC = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'}/chat/query`, {
+      const response = await fetch(getApiUrl('/chat/query'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -70,9 +72,14 @@ export const ChatWidget: React.FC = () => {
         })
       });
 
+      if (!response.ok) {
+        throw new Error(`Server returned ${response.status}`);
+      }
+
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       if (!reader) throw new Error('Failed to start reader');
+
 
       let accumulated = '';
       

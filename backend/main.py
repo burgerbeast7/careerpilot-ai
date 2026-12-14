@@ -18,20 +18,19 @@ app = FastAPI(
 
 @app.on_event("startup")
 def startup_db_client():
-    db = get_mongo_db()
-    db.users.create_index([("email", pymongo.ASCENDING)], unique=True)
+    try:
+        db = get_mongo_db()
+        db.users.create_index([("email", pymongo.ASCENDING)], unique=True)
+    except Exception as e:
+        print(f"[WARN] Startup DB index check non-critical warning: {e}")
 
 # CORS configuration
-origins = [
-    "http://localhost:5173",  # Vite default port
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-]
+origins = settings.get_cors_origins()
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex="https://.*\\.vercel\\.app",  # Support all Vercel deployment subdomains and previews
+    allow_origin_regex=r"https://.*\.vercel\.app",  # Support all Vercel deployment subdomains and previews
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,6 +54,16 @@ def read_root():
         "status": "Online",
         "docs": "/docs"
     }
+
+@app.get("/health")
+def health_check():
+    """Liveness / Readiness probe for Render deployment."""
+    return {
+        "status": "healthy",
+        "service": settings.PROJECT_NAME,
+        "ai_provider": settings.AI_PROVIDER
+    }
+
 
 if __name__ == "__main__":
     import uvicorn

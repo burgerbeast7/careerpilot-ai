@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Map, Calendar, CheckSquare, Square, Trophy, 
-  Star, Loader2, Sparkles
+  Map, CheckSquare, Square, Trophy, 
+  Sparkles, Download,
+  X, RefreshCw
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import api from '../services/api';
+import api, { getApiUrl } from '../services/api';
 import AgentVisualizer from '../components/AgentVisualizer';
 import type { AgentLog } from '../components/AgentVisualizer';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Badge from '../components/ui/Badge';
+import Progress from '../components/ui/Progress';
+import EmptyState from '../components/ui/EmptyState';
 
 interface Task {
   task: string;
@@ -22,7 +27,7 @@ interface WeekRoadmap {
 }
 
 interface RoadmapItem {
-  id: number;
+  id: string | number;
   duration_weeks: string;
   weekly_goals: string[];
   tasks_data: WeekRoadmap[];
@@ -31,7 +36,7 @@ interface RoadmapItem {
 }
 
 export const Roadmap: React.FC = () => {
-  const [durationWeeks, setDurationWeeks] = useState('4');
+  const [durationWeeks, setDurationWeeks] = useState('8');
   const [activeWeek, setActiveWeek] = useState(1);
   const [targetJob, setTargetJob] = useState<any>(null);
 
@@ -48,7 +53,7 @@ export const Roadmap: React.FC = () => {
     localStorage.removeItem('target_job');
     setTargetJob(null);
   };
-  
+
   // Streaming state
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [activeAgent, setActiveAgent] = useState('orchestrator');
@@ -69,8 +74,7 @@ export const Roadmap: React.FC = () => {
   useEffect(() => {
     if (latestRoadmap) {
       setCurrentResult(latestRoadmap);
-      // Auto-set the active week to the first week
-      if (latestRoadmap && latestRoadmap.tasks_data && latestRoadmap.tasks_data.length > 0) {
+      if (latestRoadmap.tasks_data && latestRoadmap.tasks_data.length > 0) {
         setActiveWeek(latestRoadmap.tasks_data[0].week);
       }
     }
@@ -80,12 +84,12 @@ export const Roadmap: React.FC = () => {
     setLogs([]);
     setCurrentResult(null);
     setIsAnalyzing(true);
-    setStatusText('Initiating Roadmap Generator Agent...');
+    setStatusText('Synthesizing dynamic syllabus and milestone trajectory...');
     setActiveAgent('orchestrator');
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'}/roadmap/generate`, {
+      const response = await fetch(getApiUrl('/roadmap/generate'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -97,12 +101,15 @@ export const Roadmap: React.FC = () => {
         })
       });
 
+      if (!response.ok) {
+        throw new Error('Roadmap generation failed');
+      }
+
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       if (!reader) throw new Error('Failed to create stream reader.');
 
       let buffer = '';
-      
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -115,9 +122,8 @@ export const Roadmap: React.FC = () => {
           const cleanLine = line.trim();
           if (cleanLine.startsWith('data: ')) {
             try {
-              const dataStr = cleanLine.replace('data: ', '');
-              const payload = JSON.parse(dataStr);
-              
+              const payload = JSON.parse(cleanLine.replace('data: ', ''));
+
               const newLog: AgentLog = {
                 id: Math.random().toString(),
                 timestamp: new Date().toLocaleTimeString(),
@@ -140,7 +146,6 @@ export const Roadmap: React.FC = () => {
                     }
                   }
                 });
-                // Trigger celebratory confetti upon generation
                 confetti({
                   particleCount: 80,
                   spread: 60,
@@ -172,7 +177,6 @@ export const Roadmap: React.FC = () => {
 
       const { progress_percentage, tasks_data } = response.data;
       
-      // Update local state
       setCurrentResult(prev => {
         if (!prev) return null;
         return {
@@ -182,250 +186,277 @@ export const Roadmap: React.FC = () => {
         };
       });
 
-      // Trigger confetti if task completion results in milestones (e.g. 100%)
       if (!currentCompleted && progress_percentage === 100) {
         confetti({
           particleCount: 150,
           spread: 80,
-          colors: ['#0f62fe', '#8a3ffc', '#00f0ff'],
           origin: { y: 0.6 }
         });
       }
-    } catch (err) {
-      console.error('Failed to toggle task', err);
+    } catch (e) {
+      console.error('Task toggle error', e);
     }
   };
 
-  return (
-    <div className="flex-1 bg-black/95 text-white p-6 md:p-8 relative overflow-hidden">
-      <div className="absolute top-[10%] left-[20%] w-96 h-96 bg-ibm-blue/5 rounded-full blur-3xl pointer-events-none" />
+  const downloadPDF = async () => {
+    try {
+      const response = await api.get('/roadmap/export-pdf', { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `CareerPilot-Roadmap-${Date.now()}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (e) {
+      console.error('Download PDF error', e);
+    }
+  };
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
-        
-        {/* Header */}
-        <div className="border-b border-ibm-border pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Personalized Roadmap</h1>
-            <p className="text-xs text-gray-400 mt-1">
-              Follow week-by-week checkpoints, courses, and certifications tailored to resolve your technical portfolio gaps.
-            </p>
+  const currentWeekData = currentResult?.tasks_data?.find(w => w.week === activeWeek) || currentResult?.tasks_data?.[0];
+
+  return (
+    <div className="space-y-8 p-4 sm:p-8 max-w-7xl mx-auto">
+      
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Career Roadmap</h1>
+            <Badge variant="ai">QUANTUM TIMELINE</Badge>
           </div>
+          <p className="text-xs text-[#888888]">
+            Your personalized multi-week sprint to eliminate skill deficits and achieve placement readiness.
+          </p>
         </div>
 
-        {/* Job Alignment Banner */}
-        {targetJob && (
-          <div className="p-4 rounded-xl border border-ibm-purple/30 bg-ibm-purple/10 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-ibm-purple flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-ibm-cyan animate-pulse" />
-                Target Job Alignment
-              </span>
-              <p className="text-xs text-gray-300 font-bold">
-                Aligning study plan with required skills for <span className="text-white">{targetJob.job_title}</span> at <span className="text-ibm-cyan">{targetJob.company}</span>
-              </p>
-            </div>
-            <button
-              onClick={handleClearAlignment}
-              className="px-3 py-1 bg-white/5 hover:bg-white/10 rounded-lg text-[10px] font-bold text-gray-400 hover:text-white transition"
+        {currentResult && (
+          <div className="flex items-center gap-2.5">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={downloadPDF}
             >
-              Reset to General Practice
-            </button>
+              Export Syllabus
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleStartAnalysis}
+              isLoading={isAnalyzing}
+              rightIcon={<RefreshCw className="w-3.5 h-3.5" />}
+            >
+              Regenerate
+            </Button>
           </div>
         )}
+      </div>
 
-        {/* Dynamic visualizer showing agent execution in progress */}
-        {(isAnalyzing || logs.length > 0) && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-4"
+      {/* Target Job Alignment Alert Banner */}
+      {targetJob && (
+        <div className="p-4 rounded-vercel bg-[#0070F3]/10 border border-[#0070F3]/30 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="w-2 h-2 rounded-full bg-[#0070F3] animate-pulse" />
+            <div className="text-xs">
+              <span className="font-semibold text-white">Target Job Alignment: </span>
+              <span className="text-[#0070F3] font-medium">{targetJob.job_title}</span> at <span className="text-white">{targetJob.company}</span>
+            </div>
+          </div>
+          <button
+            onClick={handleClearAlignment}
+            className="text-xs text-[#888888] hover:text-white flex items-center gap-1 font-mono"
           >
-            <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest">
-              Live Agent Collaboration Feed
-            </h3>
-            <AgentVisualizer 
-              activeAgent={activeAgent}
-              logs={logs}
-              statusText={statusText}
-              isAnalyzing={isAnalyzing}
-            />
-          </motion.div>
-        )}
+            <X className="w-3.5 h-3.5" /> Clear Alignment
+          </button>
+        </div>
+      )}
 
-        {/* Layout grid */}
+      {/* Sprint Setup & Overall Progress Banner */}
+      <Card className="p-6 space-y-4 bg-gradient-to-r from-white/[0.02] to-white/[0.04]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-mono text-[#888888] uppercase tracking-wider block">Sprint Duration</span>
+            <div className="flex items-center gap-2 pt-1">
+              {['4', '8', '12'].map((weeks) => (
+                <button
+                  key={weeks}
+                  onClick={() => setDurationWeeks(weeks)}
+                  className={`px-3 py-1.5 rounded-vercel-sm text-xs font-mono font-medium transition-all ${
+                    durationWeeks === weeks
+                      ? 'bg-white text-black font-bold shadow-sm'
+                      : 'bg-white/[0.04] text-[#888888] hover:text-white border border-white/[0.06]'
+                  }`}
+                >
+                  {weeks} WEEKS
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {!currentResult && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={handleStartAnalysis}
+              isLoading={isAnalyzing}
+              rightIcon={<Sparkles className="w-3.5 h-3.5" />}
+            >
+              Generate AI Syllabus
+            </Button>
+          )}
+
+          {currentResult && (
+            <div className="w-full md:w-72 space-y-1.5">
+              <div className="flex justify-between text-xs font-mono">
+                <span className="text-[#888888]">Overall Completion</span>
+                <span className="text-white font-bold">{currentResult.progress_percentage}%</span>
+              </div>
+              <Progress value={currentResult.progress_percentage} variant="ai" size="sm" />
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* Agent Collaboration Stream */}
+      {(isAnalyzing || logs.length > 0) && (
+        <div className="space-y-3">
+          <AgentVisualizer
+            activeAgent={activeAgent}
+            logs={logs}
+            statusText={statusText}
+            isAnalyzing={isAnalyzing}
+          />
+        </div>
+      )}
+
+      {/* Main Roadmap Timeline Layout */}
+      {currentResult && currentResult.tasks_data && currentResult.tasks_data.length > 0 ? (
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           
-          {/* Left panel: Duration config */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="glass-card border border-ibm-border rounded-xl p-6 space-y-5">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-ibm-blue" />
-                Plan Configuration
-              </h2>
-              
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
-                  Roadmap Duration
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['4', '8', '12'].map((weeks) => (
-                    <button
-                      key={weeks}
-                      onClick={() => setDurationWeeks(weeks)}
-                      className={`py-2 text-xs font-bold rounded-lg border transition-all ${
-                        durationWeeks === weeks
-                          ? 'border-ibm-blue bg-ibm-blue/15 text-ibm-cyan'
-                          : 'border-ibm-border bg-white/[0.01] hover:bg-white/5 text-gray-400'
-                      }`}
-                    >
-                      {weeks} Weeks
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="h-px bg-white/[0.04]" />
-
-              <button
-                onClick={handleStartAnalysis}
-                disabled={isAnalyzing}
-                className="w-full py-2 bg-gradient-to-r from-ibm-blue to-ibm-purple text-white rounded-lg text-xs font-bold shadow-glow-purple hover:scale-[1.01] transition-all"
-              >
-                {isAnalyzing ? (
-                  <span className="flex items-center justify-center gap-1.5">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Generating Roadmap...
-                  </span>
-                ) : (
-                  'Generate Dynamic Syllabus'
-                )}
-              </button>
+          {/* Left Column: Weekly Navigation Timeline */}
+          <div className="lg:col-span-4 space-y-2">
+            <div className="text-xs font-mono text-[#666666] uppercase tracking-wider pb-1">
+              SYLLABUS TIMELINE
             </div>
 
-            {/* Quick Tips */}
-            <div className="glass-card border border-ibm-border rounded-xl p-6 space-y-3 text-xs text-gray-400">
-              <h4 className="font-bold text-white uppercase tracking-wider text-[10px] flex items-center gap-1">
-                <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                Progression Milestones
-              </h4>
-              <p className="leading-relaxed">
-                Ticking off tasks helps update your job readiness scores on the dashboard. Complete the entire curriculum to unlock custom cover letters matching your skills.
-              </p>
-            </div>
+            {currentResult.tasks_data.map((w) => {
+              const isActive = activeWeek === w.week;
+              const completedCount = w.tasks.filter(t => t.completed).length;
+              const isAllDone = completedCount === w.tasks.length && w.tasks.length > 0;
+
+              return (
+                <button
+                  key={w.week}
+                  onClick={() => setActiveWeek(w.week)}
+                  className={`w-full p-3.5 rounded-vercel text-left transition-all duration-150 border flex items-center justify-between ${
+                    isActive
+                      ? 'bg-[#121212] border-white/25 text-white shadow-elevated'
+                      : 'bg-[#0a0a0a] border-white/[0.06] text-[#888888] hover:text-white hover:border-white/[0.12]'
+                  }`}
+                >
+                  <div className="space-y-0.5 truncate pr-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono font-bold text-[#666666]">WEEK {w.week}</span>
+                      {isAllDone && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      )}
+                    </div>
+                    <div className="text-xs font-semibold text-white truncate">{w.title}</div>
+                  </div>
+
+                  <div className="text-[11px] font-mono text-[#666666]">
+                    {completedCount}/{w.tasks.length}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right panel: Active Roadmap Details */}
-          <div className="lg:col-span-8">
-            {currentResult ? (
-              <motion.div 
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="space-y-6"
-              >
-                {/* Progress Header Card */}
-                <div className="glass-card border border-ibm-border rounded-xl p-6 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <h3 className="text-lg font-extrabold text-white">Active Placement Curriculum</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">{currentResult.duration_weeks}-week syllabus constructed by the Roadmap Agent.</p>
+          {/* Right Column: Active Week Tasks & Milestone Project */}
+          <div className="lg:col-span-8 space-y-6">
+            {currentWeekData && (
+              <Card className="p-6 space-y-6">
+                <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="ai">WEEK {currentWeekData.week}</Badge>
+                      <h3 className="text-base font-bold text-white tracking-tight">
+                        {currentWeekData.title}
+                      </h3>
                     </div>
-                    <div className="text-right">
-                      <span className="text-3xl font-black text-ibm-cyan">{currentResult.progress_percentage}%</span>
-                      <span className="block text-[9px] uppercase font-bold text-gray-500 tracking-wider">Completed</span>
-                    </div>
+                    <p className="text-xs text-[#888888]">
+                      Complete all weekly deliverables to advance your readiness score.
+                    </p>
                   </div>
 
-                  {/* Progress Bar */}
-                  <div className="w-full h-2 rounded-full bg-white/[0.04] overflow-hidden">
-                    <motion.div 
-                      className="h-full bg-gradient-to-r from-ibm-blue to-ibm-purple"
-                      initial={{ width: 0 }}
-                      animate={{ width: `${currentResult.progress_percentage}%` }}
-                      transition={{ duration: 1 }}
-                    />
+                  <div className="text-xs font-mono text-[#888888]">
+                    {currentWeekData.tasks.filter(t => t.completed).length} of {currentWeekData.tasks.length} Completed
                   </div>
                 </div>
 
-                {/* Weeks navigation and active week items */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                  {/* Left sub-tabs: Weeks */}
-                  <div className="md:col-span-3 flex md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0">
-                    {currentResult.tasks_data && currentResult.tasks_data.map((week) => (
-                      <button
-                        key={week.week}
-                        onClick={() => setActiveWeek(week.week)}
-                        className={`flex-1 md:flex-none px-4 py-2.5 rounded-lg border text-left text-xs font-bold transition-all whitespace-nowrap ${
-                          activeWeek === week.week
-                            ? 'border-ibm-purple bg-ibm-purple/10 text-purple-300 shadow-glow-purple'
-                            : 'border-white/[0.04] bg-white/[0.01] hover:bg-white/5 text-gray-400'
+                {/* Tasks List */}
+                <div className="space-y-2.5">
+                  {currentWeekData.tasks.map((task, tIdx) => {
+                    const weekIdx = currentResult.tasks_data.findIndex(w => w.week === currentWeekData.week);
+
+                    return (
+                      <div
+                        key={tIdx}
+                        onClick={() => handleToggleTask(weekIdx, tIdx, task.completed)}
+                        className={`p-3.5 rounded-vercel-sm border transition-all cursor-pointer flex items-start gap-3 ${
+                          task.completed
+                            ? 'bg-emerald-500/[0.03] border-emerald-500/20 text-white'
+                            : 'bg-white/[0.02] border-white/[0.06] hover:border-white/[0.15] text-[#ededed]'
                         }`}
                       >
-                        Week {week.week}
-                      </button>
-                    ))}
-                  </div>
+                        <div className="pt-0.5 flex-shrink-0 text-emerald-400">
+                          {task.completed ? (
+                            <CheckSquare className="w-4 h-4 text-emerald-400" />
+                          ) : (
+                            <Square className="w-4 h-4 text-[#666666]" />
+                          )}
+                        </div>
 
-                  {/* Right sub-content: Week Syllabus */}
-                  <div className="md:col-span-9">
-                    <AnimatePresence mode="wait">
-                      {currentResult.tasks_data && currentResult.tasks_data
-                        .filter(w => w.week === activeWeek)
-                        .map((week) => (
-                          <motion.div 
-                            key={week.week}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            transition={{ duration: 0.2 }}
-                            className="glass-card border border-ibm-border rounded-xl p-6 space-y-4"
-                          >
-                            <h4 className="text-base font-extrabold text-white border-b border-ibm-border pb-3 flex items-center gap-2">
-                              <Star className="w-5 h-5 text-ibm-cyan" />
-                              {week.title}
-                            </h4>
-                            
-                            <div className="space-y-3">
-                              {week.tasks.map((task, tIdx) => (
-                                <div 
-                                  key={tIdx}
-                                  onClick={() => handleToggleTask(week.week, tIdx, task.completed)}
-                                  className={`p-3.5 rounded-lg border flex items-start gap-3 cursor-pointer select-none transition-all ${
-                                    task.completed 
-                                      ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-300/80 line-through' 
-                                      : 'bg-white/[0.01] border-white/[0.03] hover:bg-white/[0.04] text-gray-200'
-                                  }`}
-                                >
-                                  {task.completed ? (
-                                    <CheckSquare className="w-4.5 h-4.5 text-emerald-400 shrink-0 mt-0.5" />
-                                  ) : (
-                                    <Square className="w-4.5 h-4.5 text-gray-500 shrink-0 mt-0.5" />
-                                  )}
-                                  <p className="text-xs leading-relaxed">{task.task}</p>
-                                </div>
-                              ))}
-                            </div>
-                          </motion.div>
-                        ))}
-                    </AnimatePresence>
-                  </div>
+                        <div className="space-y-1 flex-1">
+                          <p className={`text-xs leading-relaxed ${task.completed ? 'line-through text-[#888888]' : 'text-white font-medium'}`}>
+                            {task.task}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
-              </motion.div>
-            ) : (
-              <div className="glass-card border border-ibm-border rounded-xl p-16 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
-                <Map className="w-12 h-12 opacity-30 text-ibm-cyan animate-pulse" />
-                <h3 className="text-sm font-bold text-white">No Active Syllabus</h3>
-                <p className="text-xs text-gray-400 max-w-xs leading-relaxed">
-                  Select a duration on the left panel and prompt the agents to construct your weekly career roadmap checklist.
-                </p>
-              </div>
+                {/* Capstone Milestone Project Preview */}
+                <div className="p-4 rounded-vercel bg-white/[0.02] border border-white/[0.08] space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                    <Trophy className="w-4 h-4 text-amber-400" />
+                    <span>Week {currentWeekData.week} Capstone Deliverable</span>
+                  </div>
+                  <p className="text-xs text-[#888888] leading-relaxed">
+                    Build and push a production repository demonstrating the concepts learned this week. Add repository URL to your CareerPilot portfolio for verification.
+                  </p>
+                </div>
+              </Card>
             )}
           </div>
 
         </div>
+      ) : !isAnalyzing && (
+        <Card className="p-12 text-center">
+          <EmptyState
+            icon={Map}
+            title="No Active Roadmap Syllabus"
+            description="Select your sprint duration above and generate your customized quantum career syllabus."
+            actionLabel="Generate AI Syllabus"
+            onAction={handleStartAnalysis}
+          />
+        </Card>
+      )}
 
-      </div>
     </div>
   );
 };
+
 export default Roadmap;

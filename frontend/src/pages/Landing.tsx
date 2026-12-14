@@ -1,411 +1,352 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { 
-  Bot, ArrowRight, Zap, Target, Cpu, Shield, 
-  BarChart, Map, MessageSquare, FileText, ChevronRight
+  Bot, ArrowRight, FileText, Cpu, Award, 
+  Map, MessageSquare, Compass, CheckCircle2, 
+  Sparkles, ShieldCheck, ChevronRight
 } from 'lucide-react';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Badge from '../components/ui/Badge';
 
-// Canvas Particle background component
-const ParticleCanvas: React.FC = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const particles: Array<{
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      radius: number;
-      color: string;
-    }> = [];
-
-    const colors = ['#0f62fe', '#8a3ffc', '#00f0ff'];
-
-    // Create particles
-    for (let i = 0; i < 75; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: (Math.random() - 0.5) * 0.6,
-        radius: Math.random() * 2 + 1.5,
-        color: colors[Math.floor(Math.random() * colors.length)],
-      });
+const FLOW_STEPS = [
+  {
+    id: 'resume',
+    step: '01',
+    title: 'Resume Intake',
+    subtitle: 'Holographic Parsing & Extraction',
+    icon: FileText,
+    desc: 'Deep multi-modal parsing analyzes structural hierarchy, quantified impact, and tech stacks with zero hallucination.',
+    metric: '98.4% Parsing Accuracy',
+    preview: {
+      header: 'EXTRACTED CANDIDATE DNA',
+      items: ['FastAPI & Distributed Systems', 'PostgreSQL & Redis Pub/Sub', 'Kubernetes & Docker Containerization', '5+ Production Microservices']
     }
-
-    let mouseX = 0;
-    let mouseY = 0;
-    let isMouseActive = false;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      isMouseActive = true;
-    };
-
-    const handleMouseLeave = () => {
-      isMouseActive = false;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseleave', handleMouseLeave);
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', handleResize);
-
-    const animate = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw and update particles
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        // Boundary collision
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
-
-        // Mouse attraction
-        if (isMouseActive) {
-          const dx = mouseX - p.x;
-          const dy = mouseY - p.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 150) {
-            p.x += dx * 0.01;
-            p.y += dy * 0.01;
-          }
-        }
-      });
-
-      // Connect close particles with lines
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 110) {
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.15 * (1 - dist / 110)})`;
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none opacity-60" />;
-};
+  },
+  {
+    id: 'analysis',
+    step: '02',
+    title: 'AI Analysis',
+    subtitle: 'ATS Diagnostics & Rubrics',
+    icon: Cpu,
+    desc: 'Evaluates your profile against real job descriptions from Google, IBM, Stripe, and Meta.',
+    metric: '82/100 ATS Compatibility',
+    preview: {
+      header: 'ATS COMPATIBILITY BREAKDOWN',
+      items: ['Keyword Match: 86%', 'Technical Depth: 92%', 'Action Verb Score: 89%', 'Missing: System Design (High Priority)']
+    }
+  },
+  {
+    id: 'skills',
+    step: '03',
+    title: 'Skill Intelligence',
+    subtitle: 'Target Gap Radar',
+    icon: Award,
+    desc: 'Uncovers exact delta gaps standing between your current profile and target compensation brackets.',
+    metric: '3 Priority Gaps Identified',
+    preview: {
+      header: 'PRIORITY SKILL GAPS',
+      items: ['01 System Design (High - 3 wks)', '02 Redis Cache-Aside (Med - 1 wk)', '03 Kubernetes Raft (Med - 2 wks)']
+    }
+  },
+  {
+    id: 'roadmap',
+    step: '04',
+    title: 'Career Roadmap',
+    subtitle: 'Quantum Sprint Trajectory',
+    icon: Map,
+    desc: 'Generates structured 4, 8, or 12-week study syllabi with milestone tasks, hands-on capstone projects, and curated docs.',
+    metric: '12-Week Sprint Optimized',
+    preview: {
+      header: 'SYLLABUS PROGRESSION',
+      items: ['Phase 01: Distributed Caching (Week 1-3)', 'Phase 02: Consensus & Raft (Week 4-7)', 'Phase 03: Production Deployment (Week 8-12)']
+    }
+  },
+  {
+    id: 'interview',
+    step: '05',
+    title: 'Interview Studio',
+    subtitle: 'High-Stakes Neural Simulation',
+    icon: MessageSquare,
+    desc: 'Conducts simulated technical and behavioral mock rounds with real-time STAR framework scoring and proctor feedback.',
+    metric: '8.4/10 Average Mock Rating',
+    preview: {
+      header: 'MOCK EVALUATION REPORT',
+      items: ['Situation & Task: 94%', 'Action & Architecture: 96%', 'Result & Metric Proof: 88%', 'Recommendation: Quantify p99 latencies']
+    }
+  },
+  {
+    id: 'opportunity',
+    step: '06',
+    title: 'Opportunity Match',
+    subtitle: 'Autonomous Scout & Apply',
+    icon: Compass,
+    desc: 'Matches live openings matching your verified skill readiness and auto-synthesizes tailored cover letters.',
+    metric: '94% Compatibility Match',
+    preview: {
+      header: 'ACTIVE MATCHES',
+      items: ['IBM watsonx - AI Software Engineer ($180k)', 'Stripe - Distributed Systems ($210k)', 'Google Cloud - Solutions Architect ($195k)']
+    }
+  }
+];
 
 export const Landing: React.FC = () => {
-  const [activeStep, setActiveStep] = useState(0);
-
-  const steps = [
-    { title: "1. Resume Parsing", desc: "Extract structures, keywords, and history automatically." },
-    { title: "2. ATS Diagnostics", desc: "Compare contents against enterprise match algorithms." },
-    { title: "3. Skill Mapping", desc: "Highlight code gaps and prioritize targets." },
-    { title: "4. Roadmap Flowing", desc: "Auto-construct weekly plans, coursework and projects." },
-    { title: "5. Simulator Coaching", desc: "Conduct active behavioral and technical mocks." }
-  ];
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveStep((prev) => (prev + 1) % steps.length);
-    }, 3000);
-    return () => clearInterval(timer);
-  }, []);
+  const [activeStep, setActiveStep] = useState(FLOW_STEPS[0]);
 
   return (
-    <div className="relative min-h-screen bg-glow-grid flex flex-col justify-between overflow-x-hidden">
-      {/* Particles layer */}
-      <ParticleCanvas />
-
-      {/* Decorative Glow Circles */}
-      <div className="absolute top-[10%] left-[5%] w-96 h-96 bg-radial-gradient-blue-glow blur-2xl pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[5%] w-96 h-96 bg-radial-gradient-cyan-glow blur-2xl pointer-events-none" />
-      <div className="absolute top-[40%] right-[15%] w-[450px] h-[450px] bg-radial-gradient-glow blur-3xl pointer-events-none opacity-40" />
-
-      {/* Global Landing Header */}
-      <header className="relative z-10 w-full px-6 py-5 max-w-7xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-ibm-blue to-ibm-purple p-0.5 shadow-glow-blue flex items-center justify-center">
-            <Bot className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-lg tracking-wider text-white leading-none">
-              CareerPilot <span className="text-ibm-cyan text-xs px-1 py-0.5 rounded bg-ibm-cyan/10 border border-ibm-cyan/20">AI</span>
-            </span>
-            <span className="text-[7px] text-gray-500 font-mono tracking-widest mt-0.5">CREATOR: KUNAL CHAUHAN</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link to="/login" className="text-sm font-semibold text-gray-300 hover:text-white transition">
-            Sign In
-          </Link>
-          <Link 
-            to="/signup" 
-            className="text-xs px-4 py-2 rounded-lg font-bold bg-gradient-to-r from-ibm-blue to-ibm-purple text-white shadow-glow-purple hover:scale-105 transition-all"
-          >
-            Get Started
-          </Link>
-        </div>
-      </header>
-
-      {/* Main Hero Section */}
-      <main className="relative z-10 flex-1 flex flex-col justify-center max-w-7xl mx-auto px-6 py-12 lg:py-20 w-full">
-        <div className="grid lg:grid-cols-12 gap-12 items-center">
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col justify-between selection:bg-white/20 selection:text-white">
+      
+      {/* Top Minimal Navbar */}
+      <nav className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#000000]/80 backdrop-blur-md px-4 sm:px-8 py-3.5">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
           
-          {/* Hero Left Content */}
-          <div className="lg:col-span-7 flex flex-col space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-ibm-blue/30 bg-ibm-blue/5 self-start text-xs font-semibold text-ibm-cyan">
-              <Zap className="w-3.5 h-3.5" />
-              <span>Multi-Agent Career Framework v1.0</span>
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-vercel-sm bg-white text-black flex items-center justify-center font-bold text-xs">
+              <Bot className="w-4 h-4 text-black" />
+            </div>
+            <span className="font-bold text-sm text-white tracking-tight">
+              CareerPilot <span className="text-[10px] text-[#888888] font-mono px-1 py-0.2 rounded bg-white/[0.06] border border-white/[0.08] ml-1">AI</span>
+            </span>
+          </Link>
+
+          {/* Navigation Links */}
+          <div className="hidden md:flex items-center gap-6 text-xs text-[#888888]">
+            <a href="#flow" className="hover:text-white transition-colors">How It Works</a>
+            <a href="#features" className="hover:text-white transition-colors">Features</a>
+            <a href="#intelligence" className="hover:text-white transition-colors">Intelligence Flow</a>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3">
+            <Link to="/login">
+              <Button variant="ghost" size="sm">
+                Sign In
+              </Button>
+            </Link>
+            <Link to="/signup">
+              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                Get Started
+              </Button>
+            </Link>
+          </div>
+
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <main className="flex-1">
+        <section className="relative pt-20 pb-20 px-4 sm:px-6 overflow-hidden">
+          {/* Subtle Background Radial */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-b from-[#0070F3]/10 via-[#7928CA]/5 to-transparent blur-3xl pointer-events-none" />
+          
+          <div className="max-w-5xl mx-auto text-center space-y-6 relative z-10">
+            
+            {/* Tag Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-[#a1a1a1]">
+              <Sparkles className="w-3 h-3 text-[#0070F3]" />
+              <span>CAREERPILOT AI • THE CAREER INTELLIGENCE PLATFORM</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white">
-              The AI-Powered
-              <span className="block bg-gradient-to-r from-ibm-blue via-ibm-purple to-ibm-cyan bg-clip-text text-transparent">
-                Career Agentic Platform
-              </span>
-              for Placements.
+            {/* Main Headline */}
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tight leading-[1.08] max-w-4xl mx-auto">
+              Your AI-Powered Career Intelligence Platform.
             </h1>
 
-            <p className="text-base sm:text-lg text-gray-400 max-w-xl">
-              CareerPilot AI coordinates specialized AI agents in real-time to analyze your resume, optimize ATS match metrics, outline learning plans, and coach you through realistic mock interviews.
+            {/* Subtitle */}
+            <p className="text-base sm:text-lg text-[#888888] max-w-2xl mx-auto leading-relaxed">
+              Understand your skills. Build your roadmap. Prepare for interviews. Land better opportunities.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-3">
-              <Link 
-                to="/signup" 
-                className="flex items-center justify-center gap-2 text-sm px-6 py-3 rounded-lg font-bold bg-gradient-to-r from-ibm-blue to-ibm-purple text-white shadow-glow-purple hover:translate-x-1 transition duration-300"
-              >
-                Launch App Console
-                <ArrowRight className="w-4 h-4" />
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
+              <Link to="/signup" className="w-full sm:w-auto">
+                <Button variant="primary" size="lg" className="w-full sm:w-auto" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                  Analyze My Career
+                </Button>
               </Link>
-              <a 
-                href="#features" 
-                className="flex items-center justify-center gap-2 text-sm px-6 py-3 rounded-lg font-bold border border-ibm-border bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white transition duration-300"
-              >
-                Explore Features
+              <a href="#flow" className="w-full sm:w-auto">
+                <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+                  Explore CareerPilot
+                </Button>
               </a>
             </div>
 
-            {/* Metrics */}
-            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-ibm-border max-w-md">
-              <div>
-                <div className="text-2xl font-bold text-white">94%</div>
-                <div className="text-xs text-gray-500">ATS Optimization</div>
+            {/* Trust Metrics */}
+            <div className="pt-10 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-mono text-[#666666]">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                98.4% ATS Accuracy
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-[#0070F3]" />
+                Zero-Retention Privacy
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                Real-Time AI Proctoring
+              </span>
+            </div>
+
+          </div>
+        </section>
+
+        {/* Interactive Career Intelligence Flow Visualizer */}
+        <section id="flow" className="py-20 px-4 sm:px-6 border-t border-white/[0.08] bg-[#050505]">
+          <div className="max-w-6xl mx-auto space-y-12">
+            
+            <div className="text-center max-w-2xl mx-auto space-y-3">
+              <Badge variant="ai">CAREER ACCELERATION WORKFLOW</Badge>
+              <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                From Resume to Dream Placement.
+              </h2>
+              <p className="text-xs sm:text-sm text-[#888888]">
+                A unified multi-agent pipeline calibrating every milestone of your technical career journey.
+              </p>
+            </div>
+
+            {/* Flow Step Selector Ribbon */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {FLOW_STEPS.map((step) => {
+                const isSelected = activeStep.id === step.id;
+                const Icon = step.icon;
+
+                return (
+                  <button
+                    key={step.id}
+                    onClick={() => setActiveStep(step)}
+                    className={`p-3.5 rounded-vercel text-left transition-all duration-200 border flex flex-col justify-between ${
+                      isSelected
+                        ? 'bg-[#121212] border-white/30 text-white shadow-elevated'
+                        : 'bg-[#0a0a0a] border-white/[0.06] text-[#888888] hover:text-white hover:border-white/[0.15]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] font-mono font-bold text-[#666666]">{step.step}</span>
+                      <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#666666]'}`} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-white tracking-tight">{step.title}</div>
+                      <div className="text-[10px] text-[#666666] truncate mt-0.5">{step.subtitle}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Step Interactive Showcase Card */}
+            <Card className="p-6 sm:p-8 bg-[#0c0c0c] border-white/[0.1] shadow-elevated">
+              <div className="grid md:grid-cols-12 gap-8 items-center">
+                
+                {/* Step Info */}
+                <div className="md:col-span-6 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="ai">STAGE {activeStep.step}</Badge>
+                    <span className="text-xs font-mono text-[#888888]">{activeStep.metric}</span>
+                  </div>
+
+                  <h3 className="text-2xl font-bold text-white tracking-tight">
+                    {activeStep.title}: {activeStep.subtitle}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-[#888888] leading-relaxed">
+                    {activeStep.desc}
+                  </p>
+
+                  <div className="pt-2">
+                    <Link to="/signup">
+                      <Button variant="primary" size="sm" rightIcon={<ChevronRight className="w-3.5 h-3.5" />}>
+                        Test {activeStep.title} in Console
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Step Telemetry Preview Mock */}
+                <div className="md:col-span-6">
+                  <div className="p-5 rounded-vercel bg-[#050505] border border-white/[0.08] space-y-3 font-mono text-xs">
+                    <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 text-[10px] text-[#666666]">
+                      <span>{activeStep.preview.header}</span>
+                      <span className="text-emerald-400 font-bold">SYNCHRONIZED</span>
+                    </div>
+
+                    <div className="space-y-2 pt-1">
+                      {activeStep.preview.items.map((item, idx) => (
+                        <div key={idx} className="flex items-start gap-2 text-xs text-[#ededed]">
+                          <span className="text-[#0070F3] mt-0.5">›</span>
+                          <span className="leading-relaxed">{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
               </div>
-              <div>
-                <div className="text-2xl font-bold text-white">10x</div>
-                <div className="text-xs text-gray-500">Prep Efficiency</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-white">8+</div>
-                <div className="text-xs text-gray-500">Cooperating Agents</div>
-              </div>
+            </Card>
+
+          </div>
+        </section>
+
+        {/* Feature Grid */}
+        <section id="features" className="py-20 px-4 sm:px-6 border-t border-white/[0.08]">
+          <div className="max-w-6xl mx-auto space-y-12">
+            <div className="text-center max-w-xl mx-auto space-y-3">
+              <Badge variant="default">ENTERPRISE CAPABILITIES</Badge>
+              <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                Architected for High-Impact Placements.
+              </h2>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Card interactive className="p-6 space-y-3">
+                <FileText className="w-5 h-5 text-white" />
+                <h4 className="text-sm font-semibold text-white">ATS Document Intelligence</h4>
+                <p className="text-xs text-[#888888] leading-relaxed">
+                  Deterministic keyword matching and structural syntax validation against enterprise screening filters.
+                </p>
+              </Card>
+
+              <Card interactive className="p-6 space-y-3">
+                <Map className="w-5 h-5 text-white" />
+                <h4 className="text-sm font-semibold text-white">Quantum Skill Roadmaps</h4>
+                <p className="text-xs text-[#888888] leading-relaxed">
+                  Dynamic multi-week learning timelines that automatically adjust as you check off weekly milestone goals.
+                </p>
+              </Card>
+
+              <Card interactive className="p-6 space-y-3">
+                <MessageSquare className="w-5 h-5 text-white" />
+                <h4 className="text-sm font-semibold text-white">Voice & Code AI Mock Chamber</h4>
+                <p className="text-xs text-[#888888] leading-relaxed">
+                  Simulate high-pressure technical and system design interviews calibrated with STAR framework feedback.
+                </p>
+              </Card>
             </div>
           </div>
+        </section>
 
-          {/* Hero Right: Live Interactive Workflow Animation */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            <div className="w-full max-w-[420px] glass-panel border border-ibm-border rounded-xl p-5 shadow-glass relative">
-              <div className="flex items-center justify-between border-b border-ibm-border pb-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-ibm-cyan animate-ping" />
-                  <span className="text-xs font-semibold tracking-wider text-gray-400 uppercase">Agent Flow Visualizer</span>
-                </div>
-                <span className="text-[10px] text-gray-500 font-mono">Status: active</span>
-              </div>
-
-              {/* Dynamic steps path */}
-              <div className="space-y-3">
-                {steps.map((step, idx) => {
-                  const active = idx === activeStep;
-                  return (
-                    <motion.div 
-                      key={idx}
-                      animate={active ? { scale: 1.02, x: 4 } : { scale: 1, x: 0 }}
-                      className={`p-3 rounded-lg border transition-all duration-300 ${
-                        active 
-                          ? 'bg-ibm-purple/10 border-ibm-purple/40 text-white shadow-glow-purple' 
-                          : 'bg-white/5 border-white/[0.04] text-gray-500'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className={`text-xs font-bold ${active ? 'text-ibm-cyan' : 'text-gray-400'}`}>
-                          {step.title}
-                        </span>
-                        {active && <ChevronRight className="w-4 h-4 text-ibm-cyan" />}
-                      </div>
-                      {active && (
-                        <p className="text-[10px] text-gray-300 mt-1">
-                          {step.desc}
-                        </p>
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              {/* Tiny Code Panel */}
-              <div className="mt-4 p-3 bg-black/60 rounded border border-ibm-border font-mono text-[9px] text-ibm-cyan/80">
-                <span className="text-gray-500">// Master Orchestrator dispatching tasks:</span>
-                <div className="mt-1 flex items-center justify-between">
-                  <span>&gt; pipeline.execute(user_resume)</span>
-                  <span className="text-emerald-400 animate-pulse">Running</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
       </main>
 
-      {/* Feature Showcase Grid Section */}
-      <section id="features" className="relative z-10 w-full px-6 py-20 bg-black/60 border-t border-ibm-border">
-        <div className="max-w-7xl mx-auto flex flex-col items-center">
-          
-          <div className="text-center max-w-2xl mb-16">
-            <h2 className="text-3xl font-extrabold text-white mb-4">
-              Equipped with Specialized AI Agents
-            </h2>
-            <p className="text-gray-400 text-sm">
-              Our orchestrator splits tasks among deep-domain agents designed to refine portfolios, trace gaps, and guide workflows.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-            {/* Feature 1 */}
-            <div className="glass-card glass-card-interactive rounded-xl p-6 flex flex-col space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-ibm-blue/10 border border-ibm-blue/20 flex items-center justify-center text-ibm-blue">
-                <FileText className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">ATS Parsing & Scores</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Scan resumes, extract section structures, detect formatting errors, and output an official ATS score complete with targeted keywords.
-              </p>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="glass-card glass-card-interactive rounded-xl p-6 flex flex-col space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-ibm-purple/10 border border-ibm-purple/20 flex items-center justify-center text-ibm-purple">
-                <BarChart className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Skill Gap Analysis</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Compare your capabilities with placement needs at top tech firms (IBM, Stripe, Google) and list what skills are missing.
-              </p>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="glass-card glass-card-interactive rounded-xl p-6 flex flex-col space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-ibm-cyan/10 border border-ibm-cyan/20 flex items-center justify-center text-ibm-cyan">
-                <Map className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">4/8/12-Week Roadmaps</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Construct clear learning curves containing week-by-week benchmarks, course suggestions, certificates, and projects.
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="glass-card glass-card-interactive rounded-xl p-6 flex flex-col space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                <MessageSquare className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Interview Simulator</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Practice typing answers to coding, behavioral, and system questions, and get feedback scored against the STAR framework.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="glass-card glass-card-interactive rounded-xl p-6 flex flex-col space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                <Cpu className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Application Auto-Generator</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Generate tailored resumes, cover letters, and cold email outreach sheets matching specific roles, exportable as PDFs.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="glass-card glass-card-interactive rounded-xl p-6 flex flex-col space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-                <Target className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Internship Tracker</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Get custom recommendations ranking target positions and track your pipeline progress via an interactive Kanban board.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust & Security Banner */}
-      <section className="relative z-10 py-12 max-w-7xl mx-auto px-6 text-center border-t border-white/[0.04]">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-gray-500 text-xs">
+      {/* Minimal Footer */}
+      <footer className="border-t border-white/[0.08] py-8 px-4 sm:px-8 bg-[#000000] text-xs text-[#666666]">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-ibm-blue" />
-            <span>GDPR and Privacy Compliant File Handling</span>
+            <Bot className="w-4 h-4 text-white" />
+            <span className="font-semibold text-white">CareerPilot AI</span>
+            <span>&bull;</span>
+            <span className="font-mono text-[10px]">CREATED BY KUNAL CHAUHAN</span>
           </div>
-          <div className="flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-ibm-purple" />
-            <span>Powered by watsonx & Gemini Models</span>
-          </div>
-        </div>
-      </section>
 
-      {/* Footer */}
-      <footer className="relative z-10 w-full px-6 py-8 border-t border-ibm-border bg-black">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between text-xs text-gray-500 gap-4">
-          <div>
-            &copy; {new Date().getFullYear()} CareerPilot AI. Created by Kunal Chauhan. All rights reserved.
-          </div>
           <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-white transition">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition">Terms of Service</a>
-            <a href="https://github.com" className="hover:text-white transition" target="_blank" rel="noreferrer">GitHub Project</a>
+            <Link to="/login" className="hover:text-white transition-colors">Sign In</Link>
+            <Link to="/signup" className="hover:text-white transition-colors">Sign Up</Link>
+            <a href="#" className="hover:text-white transition-colors">Top &uarr;</a>
           </div>
         </div>
       </footer>
+
     </div>
   );
 };
+
 export default Landing;

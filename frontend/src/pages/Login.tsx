@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { Bot, Mail, Lock, Loader2 } from 'lucide-react';
+import { Bot, Mail, Lock, ArrowRight } from 'lucide-react';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Input from '../components/ui/Input';
 
 export const Login: React.FC = () => {
   const { login } = useAuth();
@@ -31,96 +34,82 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-glow-grid flex items-center justify-center px-4 overflow-hidden">
-      {/* Decorative Glow Circles */}
-      <div className="absolute top-[20%] left-[30%] w-96 h-96 bg-radial-gradient-blue-glow blur-2xl pointer-events-none opacity-55" />
-      <div className="absolute bottom-[20%] right-[30%] w-96 h-96 bg-radial-gradient-purple-glow blur-2xl pointer-events-none opacity-55" style={{ background: 'radial-gradient(circle, rgba(138, 63, 252, 0.08) 0%, transparent 60%)' }} />
+    <div className="min-h-screen bg-[#000000] text-white flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Radial lens glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-[#0070F3]/10 to-[#7928CA]/10 blur-3xl pointer-events-none" />
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-[420px] relative z-10"
+        transition={{ duration: 0.3 }}
+        className="w-full max-w-sm relative z-10 space-y-6"
       >
-        <div className="glass-panel rounded-2xl border border-ibm-border p-8 shadow-glass">
-          
-          {/* Logo Header */}
-          <div className="flex flex-col items-center mb-8">
-            <Link to="/" className="w-12 h-12 rounded-xl bg-gradient-to-tr from-ibm-blue to-ibm-purple p-0.5 shadow-glow-blue flex items-center justify-center mb-3">
-              <Bot className="w-6 h-6 text-white" />
-            </Link>
-            <h2 className="text-2xl font-bold text-white tracking-wide">Welcome Back</h2>
-            <p className="text-xs text-gray-400 mt-1">Sign in to access your CareerPilot dashboard</p>
-          </div>
+        {/* Brand Header */}
+        <div className="text-center space-y-2">
+          <Link to="/" className="inline-flex items-center justify-center w-10 h-10 rounded-vercel-sm bg-white text-black font-bold mb-1 shadow-sm">
+            <Bot className="w-5 h-5 text-black" />
+          </Link>
+          <h1 className="text-xl font-bold text-white tracking-tight">Sign in to CareerPilot</h1>
+          <p className="text-xs text-[#888888]">Enter your credentials to access your career intelligence console.</p>
+        </div>
 
+        <Card className="p-6 space-y-4">
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+            <div className="p-3 rounded-vercel-sm bg-red-500/10 border border-red-500/20 text-xs text-red-400">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
-            <div className="flex flex-col space-y-1.5">
-              <label className="text-xs font-semibold text-gray-400 tracking-wider">EMAIL ADDRESS</label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-500" />
-                <input
-                  type="email"
-                  required
-                  placeholder="name@domain.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 bg-black/40 border border-ibm-border rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                />
-              </div>
-            </div>
+            <Input
+              label="Email Address"
+              type="email"
+              required
+              placeholder="name@domain.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              leftIcon={<Mail className="w-4 h-4" />}
+            />
 
-            {/* Password Field */}
-            <div className="flex flex-col space-y-1.5">
+            <div className="space-y-1">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-semibold text-gray-400 tracking-wider">PASSWORD</label>
-                <Link to="/forgot-password" className="text-[10px] text-ibm-cyan hover:underline">Forgot?</Link>
+                <label className="text-xs font-medium text-[#a1a1a1]">Password</label>
+                <Link to="/forgot-password" className="text-[11px] text-[#0070F3] hover:underline font-mono">
+                  Forgot?
+                </Link>
               </div>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-500" />
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 bg-black/40 border border-ibm-border rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-ibm-blue focus:shadow-glow-blue transition-all"
-                />
-              </div>
+              <Input
+                type="password"
+                required
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                leftIcon={<Lock className="w-4 h-4" />}
+              />
             </div>
 
-            {/* Submit Button */}
-            <button
+            <Button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full py-2.5 bg-gradient-to-r from-ibm-blue to-ibm-purple text-white rounded-lg text-sm font-bold shadow-glow-purple flex items-center justify-center gap-2 hover:scale-[1.01] transition-all disabled:opacity-50 disabled:pointer-events-none"
+              variant="primary"
+              size="md"
+              className="w-full"
+              isLoading={isSubmitting}
+              rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4.5 h-4.5 animate-spin" />
-                  Authenticating...
-                </>
-              ) : (
-                'Sign In'
-              )}
-            </button>
+              Sign In
+            </Button>
           </form>
+        </Card>
 
-          {/* Footer Navigation */}
-          <div className="mt-8 pt-4 border-t border-white/[0.04] text-center text-xs text-gray-400">
-            Don't have an account?{' '}
-            <Link to="/signup" className="text-ibm-cyan hover:underline font-medium">Create Account</Link>
-          </div>
-
+        <div className="text-center text-xs text-[#888888]">
+          Don&apos;t have an account?{' '}
+          <Link to="/signup" className="text-white font-medium hover:underline">
+            Sign up &rarr;
+          </Link>
         </div>
       </motion.div>
     </div>
   );
 };
+
 export default Login;
